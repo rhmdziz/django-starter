@@ -1,4 +1,5 @@
 from django.urls import include, path
+from allauth.account.views import ConfirmEmailView
 
 from accounts.views import (
     GoogleConnectView,
@@ -18,6 +19,11 @@ urlpatterns = [
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
     path("logout/", LogoutView.as_view(), name="custom_logout"),
     path("", include("dj_rest_auth.urls")),
+    path(
+        "registration/account-confirm-email/<str:key>/",
+        ConfirmEmailView.as_view(),
+        name="account_confirm_email",
+    ),
     path("registration/", include("dj_rest_auth.registration.urls")),
     path(
         "password/reset/confirm/<uidb64>/<token>/",

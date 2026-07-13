@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Auth Playground</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            background: #f8f8f8;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1060px;
+            margin: 32px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            background: #417690;
+            color: #fff;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .panel {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-top: 0;
+            padding: 16px;
+        }
+
+        .content {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .sidebar {
+            flex: 0 0 320px;
+            min-width: 320px;
+        }
+
+        .section + .section {
+            margin-top: 16px;
+        }
+
+        .section h2 {
+            margin: 0;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            background: #f2f2f2;
+            border: 1px solid #ddd;
+            border-bottom: 0;
+        }
+
+        .section-note {
+            margin: 0;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-bottom: 0;
+            background: #fff8e5;
+            color: #6b5a1f;
+            font-size: 13px;
+        }
+
+        form {
+            border: 1px solid #ddd;
+            background: #fff;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-row {
+            padding: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-row:first-child {
+            border-top: 0;
+        }
+
+        .row .form-row {
+            border-top: 0;
+            padding: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            max-width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #b5b5b5;
+            border-radius: 4px;
+            font: inherit;
+            background: #fff;
+        }
+
+        button,
+        a.button-link {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid #205067;
+            border-radius: 4px;
+            background: #417690;
+            color: #fff;
+            text-decoration: none;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px;
+            border: 1px solid #ddd;
+            background: #fff;
+        }
+
+        .button-row form {
+            border: 0;
+            background: transparent;
+        }
+
+        .button-row button {
+            width: 100%;
+        }
+
+        #status {
+            padding: 12px;
+            border: 1px solid #ddd;
+            background: #fff;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 14px;
+            min-height: 96px;
+        }
+
+        @media (max-width: 640px) {
+            .panel {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Auth Playground</h1>
+        </div>
+        <div class="panel">
+            <div class="content">
+                <div class="section">
+                    <h2>Login</h2>
+                    <form data-endpoint="/api/auth/login/" data-method="POST">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <label for="login-email">Email</label>
+                            <input id="login-email" name="email" type="email" required>
+                        </div>
+                        <div class="form-row">
+                            <label for="login-password">Password</label>
+                            <input id="login-password" name="password" type="password" required>
+                        </div>
+                        <div class="form-row">
+                            <button type="submit">Login</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section">
+                    <h2>Register</h2>
+                    <form data-endpoint="/api/auth/registration/" data-method="POST">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <label for="register-email">Email</label>
+                            <input id="register-email" name="email" type="email" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="row">
+                                <div>
+                                    <label for="register-password1">Password</label>
+                                    <input id="register-password1" name="password1" type="password" required>
+                                </div>
+                                <div>
+                                    <label for="register-password2">Confirm Password</label>
+                                    <input id="register-password2" name="password2" type="password" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <button type="submit">Register</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section">
+                    <h2>Social Login</h2>
+                    <p class="section-note">
+                        Browser login will redirect back here. For local HTTP testing, use
+                        <code>DEBUG=True</code> or disable secure auth cookies in your env.
+                    </p>
+                    <div class="button-row">
+                        <a class="button-link" href="/api/auth/oauth/google/login/">Google Browser Login</a>
+                        <a class="button-link" href="/api/auth/oauth/microsoft/login/">Microsoft Browser Login</a>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Session</h2>
+                    <div class="button-row">
+                        <form data-endpoint="/api/auth/user/" data-method="GET">
+                            {% csrf_token %}
+                            <button type="submit">Current User</button>
+                        </form>
+                        <form data-endpoint="/api/auth/logout/" data-method="POST">
+                            {% csrf_token %}
+                            <button type="submit">Logout</button>
+                        </form>
+                        <form data-endpoint="/api/auth/token/refresh/" data-method="POST">
+                            {% csrf_token %}
+                            <button type="submit">Refresh Token</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Token Tools</h2>
+                    <form data-endpoint="/api/auth/token/verify/" data-method="POST">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <label for="token-verify-token">Access Token</label>
+                            <input id="token-verify-token" name="token" type="text" placeholder="Paste access token to verify">
+                        </div>
+                        <div class="form-row">
+                            <button type="submit">Verify Token</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section">
+                    <h2>Excel Import / Export</h2>
+                    <div style="border: 1px solid #ddd; padding: 12px; background: #fff; margin-bottom: 12px; display: flex; gap: 8px;">
+                        <a class="button-link" href="/api/users/export/" target="_blank">Export Users to Excel</a>
+                        <a class="button-link" href="/api/users/import/template/" target="_blank" style="background: #28a745; border-color: #1e7e34;">Download Template Excel</a>
+                    </div>
+                    <form data-endpoint="/api/users/import/" data-method="POST">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <label for="import-file">Pilih File Excel (.xlsx / .xls)</label>
+                            <input id="import-file" name="file" type="file" accept=".xlsx, .xls" required>
+                        </div>
+                        <div class="form-row">
+                            <label for="import-mode">Mode Validasi</label>
+                            <select id="import-mode" name="mode" style="width: 100%; padding: 8px 10px; border: 1px solid #b5b5b5; border-radius: 4px; font: inherit;">
+                                <option value="ALL_OR_NOTHING">All or Nothing (Batalkan Semua Jika Ada Error)</option>
+                                <option value="SKIP_AND_REPORT">Skip and Report (Simpan yang Valid, Lewati & Laporkan yang Error)</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <button type="submit">Import Users</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section">
+                    <h2>Links</h2>
+                    <div class="button-row">
+                        <a class="button-link" href="/api/docs/" target="_blank" rel="noreferrer">API Docs</a>
+                        <a class="button-link" href="/api/schema/" target="_blank" rel="noreferrer">OpenAPI Schema</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="section">
+                    <h2>Response</h2>
+                    <div id="status">No request yet.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const statusBox = document.getElementById("status");
+        const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]")?.value || "";
+
+        const setStatus = (payload) => {
+            statusBox.textContent =
+                typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+        };
+
+        const forms = document.querySelectorAll("form[data-endpoint]");
+
+        forms.forEach((form) => {
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+
+                const endpoint = form.dataset.endpoint;
+                const method = form.dataset.method || "POST";
+                const formData = new FormData(form);
+                const hasFile = form.querySelector('input[type="file"]') !== null;
+                const payload = hasFile ? { file: "[File Excel]" } : Object.fromEntries(formData.entries());
+                
+                const requestOptions = {
+                    method,
+                    credentials: "same-origin",
+                    headers: {
+                        "X-CSRFToken": csrfToken,
+                    },
+                };
+
+                setStatus(`Loading ${endpoint} ...`);
+
+                try {
+                    if (method !== "GET" && method !== "HEAD") {
+                        if (hasFile) {
+                            // Do not set Content-Type header so the browser sets boundary automatically
+                            requestOptions.body = formData;
+                        } else {
+                            requestOptions.headers["Content-Type"] = "application/json";
+                            requestOptions.body = JSON.stringify(payload);
+                        }
+                    }
+
+                    const response = await fetch(endpoint, requestOptions);
+
+                    let data = null;
+
+                    try {
+                        data = await response.json();
+                    } catch (error) {
+                        data = { detail: "Response is not JSON.", status: response.status };
+                    }
+
+                    setStatus({
+                        request: {
+                            method,
+                            endpoint,
+                            payload,
+                        },
+                        response: {
+                            status: response.status,
+                            ok: response.ok,
+                            redirected: response.redirected,
+                            contentType: response.headers.get("content-type"),
+                        },
+                        body: data,
+                    });
+                } catch (error) {
+                    setStatus(error.message || "Unexpected request error.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

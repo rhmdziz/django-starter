@@ -1,8 +1,14 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-
+from django.core.exceptions import (
+    ValidationError as DjangoValidationError,
+    ObjectDoesNotExist as DjangoObjectDoesNotExist,
+    PermissionDenied as DjangoPermissionDenied,
+)
+from core.exceptions import custom_exception_handler
 from core.responses import build_response_payload
 from core.viewsets import BaseGenericViewSet, BaseListCreateViewSet, BaseReadOnlyViewSet
+
 
 
 class ResponseHelpersTests(TestCase):
@@ -25,6 +31,36 @@ class ResponseHelpersTests(TestCase):
                 "errors": {"detail": "sample"},
             },
         )
+
+
+class CustomExceptionHandlerTests(TestCase):
+    def test_handles_django_validation_error(self):
+        exc = DjangoValidationError("Validation error message")
+        response = custom_exception_handler(exc, {})
+
+        self.assertIsNotNone(response)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["status"], 400)
+        self.assertEqual(response.data["message"], "Validation error message")
+
+    def test_handles_django_object_does_not_exist(self):
+        exc = DjangoObjectDoesNotExist("Object does not exist message")
+        response = custom_exception_handler(exc, {})
+
+        self.assertIsNotNone(response)
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.data["status"], 404)
+        self.assertEqual(response.data["message"], "Object does not exist message")
+
+    def test_handles_django_permission_denied(self):
+        exc = DjangoPermissionDenied("Permission denied message")
+        response = custom_exception_handler(exc, {})
+
+        self.assertIsNotNone(response)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data["status"], 403)
+        self.assertEqual(response.data["message"], "Permission denied message")
+
 
 
 class BaseViewSetTests(TestCase):
@@ -78,23 +114,33 @@ class ApiLinksViewTests(TestCase):
         )
 
     def test_users_endpoint_requires_admin(self):
+        # 1. Unauthenticated requests should get 401
         response = self.client.get("/api/users/")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.json()["status"], 401)
 
+        # 2. Authenticated non-admin requests should get 403
+        non_admin = self.user_model.objects.create_user(
+            email="user@example.com",
+            password="userpass123",
+        )
+        self.client.force_login(non_admin)
+        response = self.client.get("/api/users/")
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.json()["status"], 403)
         self.assertIsNone(response.json()["data"])
 
-    def test_api_auth_middleware_protects_private_api_routes(self):
+    def test_private_api_routes_require_authentication(self):
         response = self.client.get("/api/users/me/")
 
-        self.assertEqual(response.status_code, 403)
-        self.assertEqual(response.json()["status"], 403)
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.json()["status"], 401)
         self.assertEqual(
             response.json()["message"],
             "Authentication credentials were not provided.",
         )
 
-    def test_api_auth_middleware_allows_public_auth_routes(self):
+    def test_public_auth_routes_allow_anonymous(self):
         response = self.client.get("/api/auth/login/")
 
         self.assertEqual(response.status_code, 405)
@@ -135,10 +181,11 @@ class ApiLinksViewTests(TestCase):
     def test_users_me_endpoint_requires_authentication(self):
         response = self.client.get("/api/users/me/")
 
-        self.assertEqual(response.status_code, 403)
-        self.assertEqual(response.json()["status"], 403)
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.json()["status"], 401)
 
     def test_auth_endpoint_exists(self):
         response = self.client.get("/api/auth/login/")
 
         self.assertEqual(response.status_code, 405)
+

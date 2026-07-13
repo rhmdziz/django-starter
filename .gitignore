@@ -1,11 +1,12 @@
 .env
-.env.example
 
 /.venv
 
 .pytest_cache/
+.vscode
 __pycache__/
 
-templates
-
 db.sqlite3
+
+/media
+

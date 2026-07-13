@@ -150,3 +150,47 @@ class UserModelTests(TestCase):
 
         self.assertEqual(user.full_name, "Nested User")
         self.assertEqual(user.phone_number, "+628123456789")
+
+    def test_user_serializer_restricts_admin_fields_for_non_superusers(self):
+        # Without a request context (or with a regular user), admin fields are read-only
+        serializer = UserSerializer(
+            data={
+                "email": "nonadmin@example.com",
+                "password": "secret123",
+                "is_staff": True,
+                "is_active": False,
+                "is_superuser": True,
+            }
+        )
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        user = serializer.save()
+        self.assertFalse(user.is_staff)
+        self.assertTrue(user.is_active)  # default is True
+        self.assertFalse(user.is_superuser)
+
+    def test_user_serializer_allows_admin_fields_for_superusers(self):
+        superuser = get_user_model().objects.create_superuser(
+            email="superadmin@example.com",
+            password="secret123",
+        )
+        # Mock request context with superuser
+        from unittest.mock import Mock
+        request = Mock()
+        request.user = superuser
+
+        serializer = UserSerializer(
+            data={
+                "email": "newadmin@example.com",
+                "password": "secret123",
+                "is_staff": True,
+                "is_active": False,
+                "is_superuser": True,
+            },
+            context={"request": request}
+        )
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        user = serializer.save()
+        self.assertTrue(user.is_staff)
+        self.assertFalse(user.is_active)
+        self.assertTrue(user.is_superuser)
+

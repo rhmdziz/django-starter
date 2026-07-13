@@ -6,7 +6,6 @@ from rest_framework import serializers
 
 User = get_user_model()
 
-
 class EmailLoginSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
     password = serializers.CharField(style={"input_type": "password"}, trim_whitespace=False)
@@ -71,6 +70,14 @@ class UserSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "sequence_id", "created_at", "updated_at"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get("request")
+        if not request or not request.user or not request.user.is_superuser:
+            for field in ["is_staff", "is_active", "is_superuser"]:
+                if field in self.fields:
+                    self.fields[field].read_only = True
+
     def create(self, validated_data):
         password = validated_data.pop("password", None)
         return get_user_model().objects.create_user(password=password, **validated_data)
@@ -86,3 +93,4 @@ class UserSerializer(serializers.ModelSerializer):
 
         instance.save()
         return instance
+

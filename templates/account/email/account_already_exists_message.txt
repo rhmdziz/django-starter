@@ -1,0 +1,15 @@
+Halo,
+
+Kami menerima percobaan login atau signup menggunakan email berikut:
+
+{{ email }}
+
+Namun akun dengan email tersebut sudah terdaftar sebagai akun biasa.
+
+Silakan login menggunakan email dan password Anda terlebih dahulu.
+Jika nanti ingin menghubungkan akun sosial, lakukan proses connect setelah login.
+
+Jika Anda lupa password, gunakan link berikut:
+{{ password_reset_url }}
+
+Jika Anda tidak merasa melakukan percobaan ini, abaikan email ini.

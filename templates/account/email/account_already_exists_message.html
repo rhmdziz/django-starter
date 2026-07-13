@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f5f5f5;font-family:Arial,sans-serif;color:#222;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border:1px solid #dddddd;">
+                    <tr>
+                        <td style="padding:24px;">
+                            <h1 style="margin:0 0 16px;font-size:22px;font-weight:600;">Akun Sudah Ada</h1>
+                            <p style="margin:0 0 12px;">Halo,</p>
+                            <p style="margin:0 0 12px;">
+                                Kami menerima percobaan login atau signup menggunakan email berikut:
+                            </p>
+                            <p style="margin:0 0 12px;font-weight:600;">{{ email }}</p>
+                            <p style="margin:0 0 12px;">
+                                Namun akun dengan email tersebut sudah terdaftar sebagai akun biasa.
+                            </p>
+                            <p style="margin:0 0 12px;">
+                                Silakan login menggunakan email dan password Anda terlebih dahulu.
+                                Jika nanti ingin menghubungkan akun sosial, lakukan proses connect setelah login.
+                            </p>
+                            <p style="margin:0 0 24px;">
+                                <a
+                                    href="{{ password_reset_url }}"
+                                    style="display:inline-block;padding:10px 16px;background:#417690;color:#ffffff;text-decoration:none;"
+                                >
+                                    Reset Password
+                                </a>
+                            </p>
+                            <p style="margin:0;">
+                                Jika Anda tidak merasa melakukan percobaan ini, abaikan email ini.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

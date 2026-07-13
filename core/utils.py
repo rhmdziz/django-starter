@@ -1,4 +1,6 @@
 import os
+import random
+import time
 
 
 def get_env(name, default=None, required=False):
@@ -25,3 +27,13 @@ def get_env_list(name, default=None):
         return default[:] if default else []
 
     return [item.strip() for item in value.split(",") if item.strip()]
+
+
+def generate_reference_code(prefix="TRX"):
+    """
+    Menghasilkan kode unik berformat: PREFIX-YYYYMMDD-RANDOM (Contoh: INV-20260713-A8D92)
+    """
+    date_str = time.strftime("%Y%m%d")
+    random_str = "".join(random.choices("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", k=5))
+    return f"{prefix}-{date_str}-{random_str}"
+

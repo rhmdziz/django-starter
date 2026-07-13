@@ -1,0 +1,8 @@
+Halo {{ user.email }},
+
+Terima kasih telah membuat akun di {{ current_site.name }}.
+
+Silakan verifikasi email Anda melalui link berikut:
+{{ activate_url }}
+
+Jika Anda tidak merasa melakukan pendaftaran ini, abaikan email ini.

@@ -1,0 +1,2 @@
+[tool.pyrefly]
+site-package-path = "/Users/selunaa/Projects/App Auth/.venv/lib/python3.12/site-packages"

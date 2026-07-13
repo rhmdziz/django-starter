@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f5f5f5;font-family:Arial,sans-serif;color:#222;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border:1px solid #dddddd;">
+                    <tr>
+                        <td style="padding:24px;">
+                            <h1 style="margin:0 0 16px;font-size:22px;font-weight:600;">Verifikasi Email</h1>
+                            <p style="margin:0 0 12px;">Halo {{ user.email }},</p>
+                            <p style="margin:0 0 12px;">
+                                Terima kasih telah membuat akun di {{ current_site.name }}.
+                            </p>
+                            <p style="margin:0 0 20px;">
+                                Klik tombol berikut untuk memverifikasi email Anda.
+                            </p>
+                            <p style="margin:0 0 24px;">
+                                <a
+                                    href="{{ activate_url }}"
+                                    style="display:inline-block;padding:10px 16px;background:#417690;color:#ffffff;text-decoration:none;"
+                                >
+                                    Verifikasi Email
+                                </a>
+                            </p>
+                            <p style="margin:0 0 12px;">
+                                Jika tombol di atas tidak dapat dibuka, gunakan link berikut:
+                            </p>
+                            <p style="margin:0 0 12px;word-break:break-word;">
+                                <a href="{{ activate_url }}" style="color:#417690;">{{ activate_url }}</a>
+                            </p>
+                            <p style="margin:0;">
+                                Jika Anda tidak merasa melakukan pendaftaran ini, abaikan email ini.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
