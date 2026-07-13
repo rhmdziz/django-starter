@@ -63,7 +63,7 @@ This document provides style guidelines, behavioral constraints, and coding conv
 ### E. Excel File Imports & Exports
 - For importing structured data from spreadsheet uploads:
   - Implement a row serializer using DRF `serializers.Serializer`.
-  - Process imports through the generic `core.imports.BaseExcelImportProcessor`.
+  - Process imports through the generic `data_io.imports.BaseExcelImportProcessor`.
   - Ensure the logic respects both import modes:
     - `ALL_OR_NOTHING`: Rollback entire transaction if any validation/import fails.
     - `SKIP_AND_REPORT`: Skip invalid rows and report validation failures per row.

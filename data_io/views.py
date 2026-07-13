@@ -9,7 +9,7 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiTypes
 
 from core.viewsets import BaseAPIView
-from core.imports import BaseExcelImportProcessor
+from data_io.imports import BaseExcelImportProcessor
 from data_io.models import ImportJob
 from data_io.serializers import ExcelUploadSerializer, UserImportRowSerializer, ImportJobSerializer
 

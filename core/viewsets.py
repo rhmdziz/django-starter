@@ -2,6 +2,7 @@ from rest_framework import mixins, status, viewsets
 from rest_framework.views import APIView
 
 from core.mixins import ApiResponseMixin
+from audit.mixins import AuditLogMixin
 
 
 class BaseAPIView(ApiResponseMixin, APIView):
@@ -98,6 +99,7 @@ class BaseListCreateViewSet(
 
 
 class BaseGenericViewSet(
+    AuditLogMixin,
     CrudResponseMixin,
     BaseModelViewSet,
     mixins.CreateModelMixin,
@@ -107,3 +109,4 @@ class BaseGenericViewSet(
     mixins.ListModelMixin,
 ):
     http_method_names = ["get", "post", "put", "patch", "delete", "head", "options"]
+

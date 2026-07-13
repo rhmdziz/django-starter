@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     'accounts',
     'core',
     'data_io',
+    'audit',
 ]
 
 REST_FRAMEWORK = {
