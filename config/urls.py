@@ -35,6 +35,7 @@ urlpatterns = [
     path("api/", ApiRootView.as_view(), name="api-root"),
     path("api/auth/", include("accounts.urls")),
     path("api/", include("data_io.urls")),
+    path("api/tasks/", include("task.urls")),
 
     path("api/", include(router.urls)),
 

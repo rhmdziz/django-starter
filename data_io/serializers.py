@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from data_io.models import ImportJob
+from task.models import ImportJob
 
 User = get_user_model()
 
@@ -51,23 +51,3 @@ class UserImportRowSerializer(serializers.Serializer):
         )
         return user
 
-
-class ImportJobSerializer(serializers.ModelSerializer):
-    created_by_email = serializers.ReadOnlyField(source="created_by.email")
-
-    class Meta:
-        model = ImportJob
-        fields = [
-            "id",
-            "sequence_id",
-            "file",
-            "status",
-            "mode",
-            "total_rows",
-            "processed_rows",
-            "error_summary",
-            "created_at",
-            "updated_at",
-            "created_by_email",
-        ]
-        read_only_fields = fields

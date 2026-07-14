@@ -9,7 +9,9 @@ This document provides style guidelines, behavioral constraints, and coding conv
 - **`config/`**: Main Django settings, URL configurations, WSGI/ASGI entry points.
 - **`core/`**: Shared components, base classes, utilities, responses, exception handling, and Excel imports.
 - **`accounts/`**: User authentication, custom user model (`User` inheriting from `AbstractUser`), token/JWT settings, and related configurations.
-- **`data_io/`**: App handling file exports, uploads, Excel processing, and tracking import jobs.
+- **`data_io/`**: App handling file exports, uploads, and Excel processing logic.
+- **`task/`**: Background task tracking (ImportJob/ExportJob models), Celery background/beat tasks, and status polling endpoints.
+- **`audit/`**: Audit logging, activity tracking, and automated log cleanup.
 - **`templates/`**: HTML/text email templates for allauth and django-starter.
 
 ---

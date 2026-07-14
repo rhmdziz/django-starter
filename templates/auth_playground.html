@@ -56,6 +56,8 @@
         .sidebar {
             flex: 0 0 320px;
             min-width: 320px;
+            position: sticky;
+            top: 32px;
         }
 
         .section + .section {
@@ -164,6 +166,8 @@
             word-break: break-word;
             font-size: 14px;
             min-height: 96px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
         }
 
         @media (max-width: 640px) {
@@ -174,6 +178,7 @@
             .sidebar {
                 min-width: 0;
                 width: 100%;
+                position: static;
             }
 
             .row {
@@ -278,12 +283,92 @@
                 </div>
 
                 <div class="section">
+                    <h2>Email Verification</h2>
+                    <form data-endpoint="/api/auth/registration/verify-email/" data-method="POST">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <label for="verify-email-key">Verification Key</label>
+                            <input id="verify-email-key" name="key" type="text" required>
+                        </div>
+                        <div class="form-row">
+                            <button type="submit">Verify Email</button>
+                        </div>
+                    </form>
+                    <form data-endpoint="/api/auth/registration/resend-email/" data-method="POST" style="margin-top: 16px;">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <label for="resend-email">Email</label>
+                            <input id="resend-email" name="email" type="email" required>
+                        </div>
+                        <div class="form-row">
+                            <button type="submit">Resend Verification Email</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section">
+                    <h2>Password Management</h2>
+                    <form data-endpoint="/api/auth/password/change/" data-method="POST">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <div class="row">
+                                <div>
+                                    <label for="change-password-old">Old Password</label>
+                                    <input id="change-password-old" name="old_password" type="password" required>
+                                </div>
+                                <div>
+                                    <label for="change-password-new">New Password</label>
+                                    <input id="change-password-new" name="new_password" type="password" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <button type="submit">Change Password</button>
+                        </div>
+                    </form>
+                    <form data-endpoint="/api/auth/password/reset/" data-method="POST" style="margin-top: 16px;">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <label for="reset-password-email">Email</label>
+                            <input id="reset-password-email" name="email" type="email" required>
+                        </div>
+                        <div class="form-row">
+                            <button type="submit">Reset Password (Send Email)</button>
+                        </div>
+                    </form>
+                    <form data-endpoint="/api/auth/password/reset/confirm/" data-method="POST" style="margin-top: 16px;">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <div class="row">
+                                <div>
+                                    <label for="reset-confirm-uid">UID</label>
+                                    <input id="reset-confirm-uid" name="uid" type="text" required>
+                                </div>
+                                <div>
+                                    <label for="reset-confirm-token">Token</label>
+                                    <input id="reset-confirm-token" name="token" type="text" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label for="reset-confirm-new-password">New Password</label>
+                            <input id="reset-confirm-new-password" name="new_password" type="password" required>
+                        </div>
+                        <div class="form-row">
+                            <button type="submit">Confirm Password Reset</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section">
                     <h2>Excel Import / Export</h2>
                     <div style="border: 1px solid #ddd; padding: 12px; background: #fff; margin-bottom: 12px; display: flex; gap: 8px;">
-                        <a class="button-link" href="/api/users/export/" target="_blank">Export Users to Excel</a>
-                        <a class="button-link" href="/api/users/import/template/" target="_blank" style="background: #28a745; border-color: #1e7e34;">Download Template Excel</a>
+                        <form id="export-users-form" style="border: 0; background: transparent; padding: 0;">
+                            <button type="submit" id="btn-export-users" style="width: auto;">Export Users to Excel</button>
+                        </form>
+                        
                     </div>
-                    <form data-endpoint="/api/users/import/" data-method="POST">
+                    <form id="import-users-form">
                         {% csrf_token %}
                         <div class="form-row">
                             <label for="import-file">Pilih File Excel (.xlsx / .xls)</label>
@@ -298,6 +383,7 @@
                         </div>
                         <div class="form-row">
                             <button type="submit">Import Users</button>
+                            <a class="button-link" href="/api/users/import/template/" target="_blank" style="background: #28a745; border-color: #1e7e34;">Download Template Excel</a>
                         </div>
                     </form>
                 </div>
@@ -391,6 +477,224 @@
                 }
             });
         });
+
+        // Polling logic for Export Users
+        const exportForm = document.getElementById("export-users-form");
+        if (exportForm) {
+            exportForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById("btn-export-users");
+                btn.disabled = true;
+                btn.textContent = "Exporting... (Initiating)";
+                setStatus("Initiating export job...");
+
+                try {
+                    const response = await fetch("/api/users/export/", {
+                        method: "GET",
+                        credentials: "same-origin",
+                        headers: { "X-CSRFToken": csrfToken }
+                    });
+
+                    // Handle Eager / Synchronous direct download
+                    const contentType = response.headers.get("content-type");
+                    if (response.ok && contentType && contentType.includes("spreadsheet")) {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        
+                        // Extract filename
+                        const disposition = response.headers.get("content-disposition");
+                        let filename = "users_export.xlsx";
+                        if (disposition && disposition.indexOf("filename=") !== -1) {
+                            filename = disposition.split("filename=")[1].replace(/"/g, "");
+                        }
+                        
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        window.URL.revokeObjectURL(url);
+                        
+                        setStatus("Export completed. File downloaded directly (Eager mode).");
+                        btn.disabled = false;
+                        btn.textContent = "Export Users to Excel";
+                        return;
+                    }
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        setStatus(`Error initiating export:\n${JSON.stringify(data, null, 2)}`);
+                        btn.disabled = false;
+                        btn.textContent = "Export Users to Excel";
+                        return;
+                    }
+
+                    const jobId = data.data?.id;
+                    if (!jobId) {
+                        setStatus(`Job ID not found in response:\n${JSON.stringify(data, null, 2)}`);
+                        btn.disabled = false;
+                        btn.textContent = "Export Users to Excel";
+                        return;
+                    }
+
+                    setStatus(`Export job ${jobId} initiated. Waiting for completion...`);
+                    btn.textContent = "Exporting... (Polling)";
+
+                    const pollInterval = setInterval(async () => {
+                        try {
+                            const statusRes = await fetch(`/api/tasks/export/${jobId}/`, {
+                                method: "GET",
+                                credentials: "same-origin",
+                                headers: { "X-CSRFToken": csrfToken }
+                            });
+                            const statusData = await statusRes.json();
+                            
+                            const jobStatus = statusData?.data?.status || "UNKNOWN";
+                            setStatus(`Polling job ${jobId}... Status: ${jobStatus}\n\n${JSON.stringify(statusData, null, 2)}`);
+                            
+                            if (jobStatus === "COMPLETED") {
+                                clearInterval(pollInterval);
+                                btn.disabled = false;
+                                btn.textContent = "Export Users to Excel";
+                                
+                                const fileUrl = statusData.data?.file;
+                                if (fileUrl) {
+                                    setStatus(`Export job ${jobId} completed! Downloading file...\n\n${JSON.stringify(statusData, null, 2)}`);
+                                    const a = document.createElement("a");
+                                    a.href = fileUrl;
+                                    a.target = "_blank";
+                                    a.download = "";
+                                    document.body.appendChild(a);
+                                    a.click();
+                                    a.remove();
+                                }
+                            } else if (jobStatus === "FAILED") {
+                                clearInterval(pollInterval);
+                                btn.disabled = false;
+                                btn.textContent = "Export Users to Excel";
+                            }
+                        } catch(err) {
+                            clearInterval(pollInterval);
+                            setStatus(`Error polling: ${err.message}`);
+                            btn.disabled = false;
+                            btn.textContent = "Export Users to Excel";
+                        }
+                    }, 2000);
+
+                } catch(error) {
+                    setStatus(error.message || "Unexpected request error.");
+                    btn.disabled = false;
+                    btn.textContent = "Export Users to Excel";
+                }
+            });
+        }
+
+        // Polling logic for Import Users
+        const importForm = document.getElementById("import-users-form");
+        if (importForm) {
+            importForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const btn = importForm.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = "Importing... (Initiating)";
+                setStatus("Initiating import job...");
+
+                const formData = new FormData(importForm);
+
+                try {
+                    const response = await fetch("/api/users/import/", {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: { "X-CSRFToken": csrfToken },
+                        body: formData
+                    });
+
+                    const data = await response.json();
+                    
+                    // Handle Eager / Synchronous mode where the job completes immediately
+                    if (data?.data?.status === "COMPLETED" || data?.data?.status === "FAILED") {
+                        let msg = `Job completed immediately (Eager mode).\nStatus: ${data.data.status}\n`;
+                        if (data.data.status === "COMPLETED") {
+                            msg += `\n✅ Berhasil ditambahkan: ${data.data.processed_rows || 0} user.`;
+                        }
+                        if (data.data.error_summary && Object.keys(data.data.error_summary).length > 0) {
+                            msg += `\n⚠️ Error/Peringatan:\n${JSON.stringify(data.data.error_summary, null, 2)}`;
+                        }
+                        setStatus(msg + `\n\nFull Response:\n${JSON.stringify(data, null, 2)}`);
+                        btn.disabled = false;
+                        btn.textContent = "Import Users";
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        setStatus(`Error initiating import:\n${JSON.stringify(data, null, 2)}`);
+                        btn.disabled = false;
+                        btn.textContent = "Import Users";
+                        return;
+                    }
+
+                    const jobId = data.data?.id;
+                    if (!jobId) {
+                        setStatus(`Job ID not found in response:\n${JSON.stringify(data, null, 2)}`);
+                        btn.disabled = false;
+                        btn.textContent = "Import Users";
+                        return;
+                    }
+
+                    setStatus(`Import job ${jobId} initiated. Waiting for completion...`);
+                    btn.textContent = "Importing... (Polling)";
+
+                    const pollInterval = setInterval(async () => {
+                        try {
+                            const statusRes = await fetch(`/api/tasks/import/${jobId}/`, {
+                                method: "GET",
+                                credentials: "same-origin",
+                                headers: { "X-CSRFToken": csrfToken }
+                            });
+                            const statusData = await statusRes.json();
+                            
+                            const jobStatus = statusData?.data?.status || "UNKNOWN";
+                            
+                            if (jobStatus === "COMPLETED") {
+                                clearInterval(pollInterval);
+                                btn.disabled = false;
+                                btn.textContent = "Import Users";
+                                
+                                const processed = statusData.data?.processed_rows || 0;
+                                const errors = statusData.data?.error_summary || {};
+                                
+                                let msg = `✅ Hore! Proses Import Selesai.\nTotal user yang berhasil ditambahkan: ${processed} user.\n`;
+                                if (Object.keys(errors).length > 0) {
+                                    msg += `\n⚠️ Terdapat beberapa baris yang gagal di-import:\n${JSON.stringify(errors, null, 2)}`;
+                                }
+                                
+                                setStatus(`${msg}\n\nFull Detail:\n${JSON.stringify(statusData, null, 2)}`);
+                                
+                            } else if (jobStatus === "FAILED") {
+                                clearInterval(pollInterval);
+                                btn.disabled = false;
+                                btn.textContent = "Import Users";
+                                setStatus(`❌ Proses Import Gagal!\nSilakan cek pesan error berikut:\n${JSON.stringify(statusData, null, 2)}`);
+                            } else {
+                                // Still polling
+                                setStatus(`Polling job ${jobId}... Status: ${jobStatus}\n\n${JSON.stringify(statusData, null, 2)}`);
+                            }
+                        } catch(err) {
+                            clearInterval(pollInterval);
+                            setStatus(`Error polling: ${err.message}`);
+                            btn.disabled = false;
+                            btn.textContent = "Import Users";
+                        }
+                    }, 2000);
+
+                } catch(error) {
+                    setStatus(error.message || "Unexpected request error.");
+                    btn.disabled = false;
+                    btn.textContent = "Import Users";
+                }
+            });
+        }
     </script>
 </body>
 </html>
